@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kho Nội Dung Số VietnamPost</title>
+<meta name="description" content="Kho Nội Dung Số VietnamPost – Nền tảng nội dung truyền thông cho nhân viên và lực lượng bán hàng Bưu điện Việt Nam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* =============================================
+   ★ CẤU HÌNH – CHỈ SỬA PHẦN NÀY KHI CẦN ★
+   ============================================= */
+/*
+  SHEET_CSV_URL  → Link CSV từ Google Sheet (Bước 2.5)
+  HERO_IMG_URL   → Link ảnh hero từ Google Drive (uc?export=view&id=...)
+*/
+
+:root {
+  --vnpost-yellow:     #FFD200;
+  --vnpost-yellow-dk:  #E6BC00;
+  --vnpost-blue:       #005BAC;
+  --dark-blue:         #003B73;
+  --white:             #FFFFFF;
+  --soft-bg:           #F4F7FC;
+  --text-main:         #1F2937;
+  --text-muted:        #6B7280;
+  --card-border:       #E5E7EB;
+  --radius-lg:         16px;
+  --radius-md:         12px;
+  --radius-sm:         8px;
+  --shadow-card:       0 2px 16px rgba(0,91,172,0.08);
+  --shadow-hover:      0 8px 32px rgba(0,91,172,0.15);
+  --t:                 all 0.25s cubic-bezier(.4,0,.2,1);
+  --nav-h:             60px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Be Vietnam Pro',sans-serif;background:var(--soft-bg);color:var(--text-main);line-height:1.6;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;font-family:inherit}
+
+/* ── NAVBAR ── */
+#navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  height:var(--nav-h);
+  background:rgba(0,59,115,0.97);
+  backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;
+  box-shadow:0 2px 20px rgba(0,59,115,0.25);
+}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo{width:36px;height:36px;background:var(--vnpost-yellow);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--dark-blue);font-size:12px;flex-shrink:0}
+.nav-brand-txt{color:#fff;font-weight:700;font-size:13px;line-height:1.3}
+.nav-brand-txt span{display:block;color:var(--vnpost-yellow);font-size:10px;font-weight:500;opacity:.9}
+.nav-links{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.nav-links a{color:rgba(255,255,255,.8);font-size:12px;font-weight:600;padding:6px 11px;border-radius:30px;transition:var(--t);white-space:nowrap}
+.nav-links a:hover,.nav-links a.active{background:var(--vnpost-yellow);color:var(--dark-blue)}
+.hamburger{display:none;flex-direction:column;gap:5px;padding:6px;background:none;border-radius:8px}
+.hamburger span{display:block;width:22px;height:2px;background:#fff;border-radius:2px;transition:var(--t)}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mob-menu{display:none;position:fixed;top:var(--nav-h);left:0;right:0;background:var(--dark-blue);z-index:999;padding:10px 16px;flex-direction:column;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.mob-menu.open{display:flex}
+.mob-menu a{color:rgba(255,255,255,.85);font-size:13.5px;font-weight:600;padding:11px 14px;border-radius:10px;transition:var(--t)}
+.mob-menu a:hover,.mob-menu a.active{background:var(--vnpost-yellow);color:var(--dark-blue)}
+
+/* ── PAGES ── */
+.page{display:none;padding-top:var(--nav-h)}
+.page.active{display:block}
+
+/* ── LOADING ── */
+#loading-screen{
+  position:fixed;inset:0;background:var(--dark-blue);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:9999;transition:opacity .5s;
+}
+#loading-screen.hidden{opacity:0;pointer-events:none}
+.loader-logo{width:64px;height:64px;background:var(--vnpost-yellow);border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--dark-blue);font-size:22px;margin-bottom:20px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.loader-text{color:rgba(255,255,255,.7);font-size:14px}
+.loader-bar{width:200px;height:4px;background:rgba(255,255,255,.15);border-radius:4px;margin-top:16px;overflow:hidden}
+.loader-fill{height:100%;background:var(--vnpost-yellow);border-radius:4px;animation:fill 2s ease-in-out forwards}
+@keyframes fill{from{width:0}to{width:100%}}
+
+/* ── HERO ── */
+.hero{
+  background:linear-gradient(135deg,var(--dark-blue) 0%,var(--vnpost-blue) 60%,#0077CC 100%);
+  padding:48px 20px 40px;text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;background:radial-gradient(circle,rgba(255,210,0,.12) 0%,transparent 70%);border-radius:50%}
+.hero-inner{position:relative;z-index:1;max-width:700px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,210,0,.15);border:1px solid rgba(255,210,0,.35);color:var(--vnpost-yellow);font-size:11px;font-weight:700;padding:5px 14px;border-radius:30px;margin-bottom:18px;letter-spacing:.5px;text-transform:uppercase}
+.hero h1{color:#fff;font-size:clamp(22px,5vw,38px);font-weight:800;line-height:1.2;margin-bottom:10px}
+.hero h1 em{color:var(--vnpost-yellow);font-style:normal}
+.hero-slogan{color:rgba(255,255,255,.75);font-size:15px;margin-bottom:24px}
+.hero-img-box{width:100%;max-width:660px;height:220px;margin:0 auto 22px;border-radius:var(--radius-lg);border:2px solid rgba(255,255,255,.15);overflow:hidden;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
+.hero-img-box img{width:100%;height:100%;object-fit:cover}
+.hero-img-placeholder{display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(255,255,255,.4);font-size:13px}
+.hero-desc{color:rgba(255,255,255,.7);font-size:13px;line-height:1.7;max-width:580px;margin:0 auto}
+
+/* ── SECTION ── */
+.section{padding:40px 20px;max-width:1100px;margin:0 auto}
+.section-title{font-size:clamp(18px,3.5vw,26px);font-weight:800;color:var(--dark-blue);margin-bottom:6px}
+.section-sub{color:var(--text-muted);font-size:13px;margin-bottom:28px}
+.bg-white{background:var(--white)}
+.wrap{max-width:1100px;margin:0 auto;padding:40px 20px}
+
+/* ── GRIDS ── */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* ── SERVICE CARD ── */
+.srv-card{background:#fff;border-radius:var(--radius-lg);padding:22px 18px;border:1.5px solid var(--card-border);box-shadow:var(--shadow-card);cursor:pointer;transition:var(--t);display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.srv-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--vnpost-yellow);transform:scaleX(0);transform-origin:left;transition:var(--t)}
+.srv-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:var(--vnpost-blue)}
+.srv-card:hover::after{transform:scaleX(1)}
+.srv-icon{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.srv-card h3{font-size:14.5px;font-weight:700;color:var(--dark-blue);line-height:1.3}
+.srv-card p{font-size:12px;color:var(--text-muted);line-height:1.5;flex:1}
+.btn-explore{display:inline-flex;align-items:center;gap:6px;background:var(--vnpost-yellow);color:var(--dark-blue);font-size:12px;font-weight:700;padding:7px 14px;border-radius:30px;transition:var(--t);margin-top:4px;border:none;cursor:pointer;font-family:inherit}
+.btn-explore:hover{background:var(--vnpost-yellow-dk)}
+
+/* ── WHY / STEP ── */
+.why-card,.step-card{background:#fff;border-radius:var(--radius-lg);padding:22px 16px;border:1.5px solid var(--card-border)}
+.why-card{text-align:center}
+.why-icon,.step-icon{font-size:28px;margin-bottom:8px}
+.step-card{position:relative;overflow:hidden}
+.step-num{position:absolute;top:-8px;right:12px;font-size:56px;font-weight:900;color:rgba(0,91,172,.06);line-height:1;user-select:none}
+
+/* ── CONTENT CARD ── */
+.content-card{background:#fff;border-radius:var(--radius-lg);overflow:hidden;border:1.5px solid var(--card-border);box-shadow:var(--shadow-card);transition:var(--t);display:flex;flex-direction:column}
+.content-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+.thumb{width:100%;height:140px;background:linear-gradient(135deg,#EBF3FF,#DDE8F5);display:flex;align-items:center;justify-content:center;font-size:38px;flex-shrink:0;position:relative;overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb-emoji{position:relative;z-index:1;font-size:38px}
+.card-body{padding:12px 14px;flex:1;display:flex;flex-direction:column;gap:5px}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:2px 9px;border-radius:30px;text-transform:uppercase;letter-spacing:.4px;align-self:flex-start}
+.badge-poster{background:#FFF3CD;color:#856404}
+.badge-infographic{background:#D1ECF1;color:#0C5460}
+.badge-clip{background:#F8D7DA;color:#721C24}
+.badge-content{background:#D4EDDA;color:#155724}
+.badge-image{background:#E2E3FF;color:#383D79}
+.badge-leaflet{background:#FDEBD0;color:#784212}
+.card-title{font-size:13px;font-weight:700;color:var(--text-main);line-height:1.4}
+.card-desc{font-size:11.5px;color:var(--text-muted);line-height:1.5;flex:1}
+.card-meta{font-size:10.5px;color:var(--vnpost-blue);font-weight:600}
+.card-actions{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--card-border);flex-wrap:wrap}
+.btn-sm{font-size:11px;font-weight:600;padding:5px 11px;border-radius:20px;transition:var(--t);display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-family:inherit}
+.btn-preview{background:var(--soft-bg);color:var(--vnpost-blue);border:1.5px solid var(--vnpost-blue)}
+.btn-preview:hover{background:var(--vnpost-blue);color:#fff}
+.btn-download{background:var(--vnpost-yellow);color:var(--dark-blue);border:1.5px solid var(--vnpost-yellow);text-decoration:none}
+.btn-download:hover{background:var(--vnpost-yellow-dk)}
+.btn-copy{background:#EDFAF4;color:#155724;border:1.5px solid #A3D9B1}
+.btn-copy:hover{background:#A3D9B1}
+
+/* ── SUBPAGE ── */
+.sub-hero{background:linear-gradient(135deg,var(--dark-blue) 0%,var(--vnpost-blue) 100%);padding:32px 20px 28px;position:relative;overflow:hidden}
+.sub-hero::after{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,210,0,.12) 0%,transparent 70%);border-radius:50%}
+.sub-hero-inner{max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.breadcrumb{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.55);font-size:11.5px;margin-bottom:8px}
+.breadcrumb a{color:rgba(255,255,255,.55);transition:var(--t);cursor:pointer}
+.breadcrumb a:hover{color:var(--vnpost-yellow)}
+.sub-hero h2{color:#fff;font-size:clamp(18px,4vw,28px);font-weight:800}
+.sub-hero p{color:rgba(255,255,255,.7);font-size:13px;margin-top:5px}
+
+/* ── TABS ── */
+.tabs-wrap{background:#fff;border-bottom:2px solid var(--card-border)}
+.tabs{display:flex;padding:0 20px;max-width:1100px;margin:0 auto;overflow-x:auto}
+.tab-btn{background:none;color:var(--text-muted);font-size:12.5px;font-weight:600;padding:12px 14px;border-bottom:3px solid transparent;border-left:none;border-right:none;border-top:none;cursor:pointer;white-space:nowrap;transition:var(--t);font-family:inherit}
+.tab-btn:hover{color:var(--vnpost-blue)}
+.tab-btn.active{color:var(--vnpost-blue);border-bottom-color:var(--vnpost-yellow)}
+
+/* ── FILTER ── */
+.filter-bar{background:#fff;border-bottom:1px solid var(--card-border);padding:12px 20px}
+.filter-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.chip{font-size:11.5px;font-weight:600;padding:5px 13px;border-radius:30px;border:1.5px solid var(--card-border);background:#fff;color:var(--text-muted);cursor:pointer;transition:var(--t);font-family:inherit}
+.chip:hover{border-color:var(--vnpost-blue);color:var(--vnpost-blue)}
+.chip.active{background:var(--vnpost-blue);color:#fff;border-color:var(--vnpost-blue)}
+.search-box{display:flex;align-items:center;gap:7px;background:var(--soft-bg);border:1.5px solid var(--card-border);border-radius:30px;padding:6px 14px;transition:var(--t)}
+.search-box:focus-within{border-color:var(--vnpost-blue)}
+.search-box input{border:none;background:none;font-size:12.5px;color:var(--text-main);font-family:inherit;outline:none;width:160px}
+
+/* ── CONTENT AREA ── */
+.content-area{max-width:1100px;margin:0 auto;padding:24px 20px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.empty-state{text-align:center;padding:48px 0;color:var(--text-muted);grid-column:1/-1}
+.empty-state .icon{font-size:36px;margin-bottom:10px}
+.data-loading{text-align:center;padding:40px;color:var(--text-muted);grid-column:1/-1;font-size:14px}
+
+/* ── RULES ── */
+.rules-box{background:linear-gradient(135deg,var(--dark-blue),var(--vnpost-blue));border-radius:var(--radius-lg);padding:24px 28px;color:#fff}
+.rules-box h3{font-size:15px;font-weight:700;color:var(--vnpost-yellow);margin-bottom:14px}
+.rule-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;margin-bottom:10px}
+.rule-item::before{content:'✓';color:var(--vnpost-yellow);font-weight:800;flex-shrink:0;margin-top:1px}
+
+/* ── FORM ── */
+.form-box{background:#fff;border-radius:var(--radius-lg);padding:24px 28px;border:1.5px solid var(--card-border);box-shadow:var(--shadow-card)}
+.form-row{margin-bottom:12px}
+.form-row label{font-size:12.5px;font-weight:600;display:block;margin-bottom:5px}
+.form-row input,.form-row select,.form-row textarea{width:100%;padding:9px 13px;border:1.5px solid var(--card-border);border-radius:var(--radius-sm);font-family:inherit;font-size:13px;color:var(--text-main);background:var(--soft-bg);outline:none;transition:var(--t)}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--vnpost-blue);background:#fff;box-shadow:0 0 0 3px rgba(0,91,172,.08)}
+.form-row textarea{resize:vertical;min-height:80px}
+.btn-submit{background:var(--vnpost-blue);color:#fff;font-size:13.5px;font-weight:700;padding:10px 24px;border-radius:30px;transition:var(--t);font-family:inherit;border:none;cursor:pointer}
+.btn-submit:hover{background:var(--dark-blue)}
+.form-success{display:none;background:#D4EDDA;color:#155724;padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;margin-top:12px}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:var(--radius-lg);max-width:500px;width:100%;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.25);animation:modalIn .25s ease}
+@keyframes modalIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-thumb{width:100%;height:200px;background:linear-gradient(135deg,#EBF3FF,#DDE8F5);display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;overflow:hidden}
+.modal-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.modal-thumb-emoji{position:relative;z-index:1}
+.modal-body{padding:18px 22px}
+.modal-body h3{font-size:17px;font-weight:800;color:var(--dark-blue);margin:8px 0 6px}
+.modal-body p{font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:10px}
+.modal-content-txt{background:var(--soft-bg);border-radius:var(--radius-sm);padding:12px 14px;font-size:12.5px;color:var(--text-main);line-height:1.7;border:1px solid var(--card-border);margin-bottom:14px;white-space:pre-line;display:none}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--card-border);padding:12px 22px;flex-wrap:wrap}
+.btn-close{background:var(--soft-bg);color:var(--text-muted);font-size:12.5px;font-weight:600;padding:7px 16px;border-radius:20px;transition:var(--t);border:1.5px solid var(--card-border);cursor:pointer;font-family:inherit}
+.btn-close:hover{background:var(--card-border)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--dark-blue);color:#fff;padding:10px 18px;border-radius:30px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:3000;transform:translateY(80px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:7px}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:22px;left:22px;width:42px;height:42px;background:var(--vnpost-blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 16px rgba(0,91,172,.3);cursor:pointer;border:none;opacity:0;transform:translateY(20px);transition:var(--t);z-index:900}
+.fab.show{opacity:1;transform:translateY(0)}
+.fab:hover{background:var(--dark-blue)}
+
+/* ── FOOTER ── */
+footer{background:var(--dark-blue);color:rgba(255,255,255,.7);padding:32px 20px 20px;margin-top:40px}
+.footer-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px;margin-bottom:20px}
+.footer-brand p{font-size:12.5px;line-height:1.6;margin-top:10px}
+.footer-col h5{color:var(--vnpost-yellow);font-size:12.5px;font-weight:700;margin-bottom:10px}
+.footer-col ul li{margin-bottom:7px}
+.footer-col ul li a{font-size:12px;color:rgba(255,255,255,.6);transition:var(--t)}
+.footer-col ul li a:hover{color:var(--vnpost-yellow)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:16px;font-size:11.5px;text-align:center;color:rgba(255,255,255,.35);max-width:1100px;margin:0 auto}
+.footer-logo{width:34px;height:34px;background:var(--vnpost-yellow);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--dark-blue);font-size:11px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:repeat(2,1fr)}
+  .footer-inner{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  :root{--nav-h:56px}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .grid-4{grid-template-columns:1fr}
+  .grid-3{grid-template-columns:1fr}
+  .footer-inner{grid-template-columns:1fr;gap:20px}
+  .hero-img-box{height:170px}
+  .rules-form-grid{grid-template-columns:1fr!important}
+}
+@media(max-width:480px){
+  .filter-inner{flex-direction:column;align-items:stretch}
+  .search-box input{width:100%}
+  .search-box{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOADING SCREEN ══════════════════════════════ -->
+<div id="loading-screen">
+  <div class="loader-logo">VP</div>
+  <div class="loader-text">Đang tải nội dung từ hệ thống...</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- ══ TOAST ════════════════════════════════════════ -->
+<div class="toast" id="toast"></div>
+
+<!-- ══ FAB ══════════════════════════════════════════ -->
+<button class="fab" id="fab" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Lên đầu trang">↑</button>
+
+<!-- ══ NAVBAR ═══════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">VP</div>
+    <div class="nav-brand-txt">VietnamPost<span>Kho Nội Dung Số</span></div>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a href="#" class="active" onclick="showPage('home');return false;" data-page="home">🏠 Trang chủ</a>
+    <a href="#" onclick="showPage('postal');return false;" data-page="postal">📦 Bưu chính CP</a>
+    <a href="#" onclick="showPage('finance');return false;" data-page="finance">💰 Tài chính</a>
+    <a href="#" onclick="showPage('retail');return false;" data-page="retail">🛒 Bán lẻ</a>
+    <a href="#" onclick="showPage('public');return false;" data-page="public">🏛️ Hành chính</a>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ══ MOBILE MENU ═══════════════════════════════════ -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#" onclick="showPage('home');closeMob();return false;" data-page="home">🏠 Trang chủ</a>
+  <a href="#" onclick="showPage('postal');closeMob();return false;" data-page="postal">📦 Bưu chính Chuyển phát</a>
+  <a href="#" onclick="showPage('finance');closeMob();return false;" data-page="finance">💰 Tài chính Bưu chính</a>
+  <a href="#" onclick="showPage('retail');closeMob();return false;" data-page="retail">🛒 Phân phối Bán lẻ</a>
+  <a href="#" onclick="showPage('public');closeMob();return false;" data-page="public">🏛️ Hành chính Công</a>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     TRANG CHỦ
+═══════════════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">🇻🇳 Bưu điện Việt Nam – Hệ thống chính thống</div>
+      <h1>Kho Nội Dung Số<br><em>VietnamPost</em></h1>
+      <p class="hero-slogan">✨ Tìm nhanh – Tải dễ – Truyền thông hiệu quả</p>
+      <div class="hero-img-box" id="heroImgBox">
+        <!-- Ảnh hero tự động điền từ cấu hình JS bên dưới -->
+        <div class="hero-img-placeholder">
+          <div style="font-size:40px">📬</div>
+          <div>Đang tải ảnh...</div>
+        </div>
+      </div>
+      <p class="hero-desc">Kho Nội Dung Số VietnamPost là nơi tập hợp hình ảnh, poster, infographic, video, tờ rơi và mẫu nội dung truyền thông về các sản phẩm, dịch vụ của Bưu điện Việt Nam. Nền tảng giúp nhân viên và lực lượng bán hàng dễ dàng tìm kiếm, tải xuống và sử dụng nội dung truyền thông một cách thống nhất, chuyên nghiệp và hiệu quả.</p>
+    </div>
+  </section>
+
+  <!-- 4 SERVICE CARDS -->
+  <div style="background:var(--soft-bg);padding:40px 20px">
+    <div style="max-width:1100px;margin:0 auto">
+      <h2 class="section-title">Chọn nhóm dịch vụ</h2>
+      <p class="section-sub">Truy cập kho nội dung theo từng nhóm sản phẩm, dịch vụ của VietnamPost</p>
+      <div class="grid-4">
+        <div class="srv-card" onclick="showPage('postal')">
+          <div class="srv-icon" style="background:#EBF3FF">📦</div>
+          <h3>Bưu chính Chuyển phát</h3>
+          <p>Nội dung truyền thông cho dịch vụ gửi hàng trong nước và quốc tế, chuyển phát nhanh, EMS.</p>
+          <button class="btn-explore">Khám phá ngay →</button>
+        </div>
+        <div class="srv-card" onclick="showPage('finance')">
+          <div class="srv-icon" style="background:#FFF8E0">💰</div>
+          <h3>Tài chính Bưu chính</h3>
+          <p>Poster, infographic cho tiết kiệm, tín dụng, bảo hiểm, chuyển tiền, thu hộ chi hộ.</p>
+          <button class="btn-explore">Khám phá ngay →</button>
+        </div>
+        <div class="srv-card" onclick="showPage('retail')">
+          <div class="srv-icon" style="background:#EDFAF4">🛒</div>
+          <h3>Phân phối Bán lẻ</h3>
+          <p>Nội dung quảng cáo hàng hóa, nông sản, thực phẩm, hóa mỹ phẩm tại điểm bán bưu điện.</p>
+          <button class="btn-explore">Khám phá ngay →</button>
+        </div>
+        <div class="srv-card" onclick="showPage('public')">
+          <div class="srv-icon" style="background:#F3F0FF">🏛️</div>
+          <h3>Hành chính Công</h3>
+          <p>Tài liệu truyền thông dịch vụ tiếp nhận hồ sơ, trả kết quả, dịch vụ công trực tuyến.</p>
+          <button class="btn-explore">Khám phá ngay →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHY -->
+  <div class="bg-white" style="padding:40px 20px">
+    <div style="max-width:1100px;margin:0 auto">
+      <h2 class="section-title">Vì sao nên dùng Kho Nội Dung Số?</h2>
+      <p class="section-sub">4 lý do giúp bạn truyền thông hiệu quả hơn mỗi ngày</p>
+      <div class="grid-4">
+        <div class="why-card"><div class="why-icon">🎨</div><h4 style="font-size:13.5px;font-weight:700;color:var(--dark-blue);margin-bottom:6px">Nội dung thống nhất thương hiệu</h4><p style="font-size:12px;color:var(--text-muted);line-height:1.5">Tất cả tài liệu đều được thiết kế chuẩn nhận diện thương hiệu VietnamPost, đảm bảo tính đồng bộ.</p></div>
+        <div class="why-card"><div class="why-icon">⚡</div><h4 style="font-size:13.5px;font-weight:700;color:var(--dark-blue);margin-bottom:6px">Tải nhanh, dùng ngay</h4><p style="font-size:12px;color:var(--text-muted);line-height:1.5">Chọn nội dung, nhấn tải, đăng ngay lên mạng xã hội. Không cần chờ hay liên hệ Marketing.</p></div>
+        <div class="why-card"><div class="why-icon">🔍</div><h4 style="font-size:13.5px;font-weight:700;color:var(--dark-blue);margin-bottom:6px">Dễ tìm theo nhóm dịch vụ</h4><p style="font-size:12px;color:var(--text-muted);line-height:1.5">Phân loại rõ ràng theo từng nhóm sản phẩm, dịch vụ. Tìm kiếm theo từ khóa cực nhanh.</p></div>
+        <div class="why-card"><div class="why-icon">📣</div><h4 style="font-size:13.5px;font-weight:700;color:var(--dark-blue);margin-bottom:6px">Hỗ trợ bán hàng hiệu quả</h4><p style="font-size:12px;color:var(--text-muted);line-height:1.5">Caption mẫu, tờ rơi, poster – đủ loại nội dung để nhân viên và CTV đăng bài mỗi ngày.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LATEST -->
+  <div style="background:var(--soft-bg);padding:40px 20px">
+    <div style="max-width:1100px;margin:0 auto">
+      <h2 class="section-title">Nội dung mới cập nhật</h2>
+      <p class="section-sub">Những tài liệu truyền thông vừa được bổ sung vào hệ thống</p>
+      <div class="grid-3" id="latestGrid">
+        <div class="data-loading">⏳ Đang tải nội dung từ Google Sheet...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO -->
+  <div class="bg-white" style="padding:40px 20px">
+    <div style="max-width:1100px;margin:0 auto">
+      <h2 class="section-title">Hướng dẫn sử dụng</h2>
+      <p class="section-sub">Chỉ 4 bước đơn giản để tải và sử dụng nội dung</p>
+      <div class="grid-4">
+        <div class="step-card"><div class="step-num">1</div><div class="step-icon">📂</div><h4 style="font-size:13px;font-weight:700;color:var(--dark-blue);margin-bottom:5px">Chọn nhóm dịch vụ</h4><p style="font-size:12px;color:var(--text-muted);line-height:1.5">Truy cập vào nhóm phù hợp: Bưu chính, Tài chính, Bán lẻ hoặc Hành chính công.</p></div>
+        <div class="step-card"><div class="step-num">2</div><div class="step-icon">🏷️</div><h4 style="font-size:13px;font-weight:700;color:var(--dark-blue);margin-bottom:5px">Chọn loại nội dung</h4><p style="font-size:12px;color:var(--text-muted);line-height:1.5">Dùng bộ lọc để tìm Hình ảnh, Poster, Infographic, Clip hoặc Content mẫu.</p></div>
+        <div class="step-card"><div class="step-num">3</div><div class="step-icon">👁️</div><h4 style="font-size:13px;font-weight:700;color:var(--dark-blue);margin-bottom:5px">Xem trước & Tải xuống</h4><p style="font-size:12px;color:var(--text-muted);line-height:1.5">Nhấn "Xem trước" để kiểm tra, sau đó "Tải xuống" để lưu về thiết bị.</p></div>
+        <div class="step-card"><div class="step-num">4</div><div class="step-icon">📲</div><h4 style="font-size:13px;font-weight:700;color:var(--dark-blue);margin-bottom:5px">Đăng đúng thông điệp</h4><p style="font-size:12px;color:var(--text-muted);line-height:1.5">Sử dụng caption mẫu kèm theo để đăng tải đúng thông điệp thương hiệu VietnamPost.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULES + FORM -->
+  <div style="background:var(--soft-bg);padding:40px 20px">
+    <div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start" class="rules-form-grid">
+      <div class="rules-box">
+        <h3>📋 Quy định sử dụng nội dung</h3>
+        <div class="rule-item">Sử dụng đúng mục đích truyền thông sản phẩm, dịch vụ VietnamPost</div>
+        <div class="rule-item">Không chỉnh sửa sai logo, màu sắc thương hiệu, thông tin trong tài liệu</div>
+        <div class="rule-item">Ưu tiên sử dụng caption/content mẫu đi kèm để đảm bảo thông điệp nhất quán</div>
+        <div class="rule-item">Không dùng tài liệu VietnamPost để quảng cáo sản phẩm, dịch vụ đơn vị khác</div>
+        <div class="rule-item">Hỏi ý kiến bộ phận Marketing khi muốn chỉnh sửa hoặc thêm thông tin vào tài liệu</div>
+      </div>
+      <div id="feedbackSection">
+        <h2 class="section-title" style="margin-bottom:4px">Góp ý & Yêu cầu nội dung</h2>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Cần thêm nội dung hoặc có phản hồi? Hãy gửi yêu cầu đến đội Marketing!</p>
+        <div class="form-box">
+          <div class="form-row"><label>Họ và tên *</label><input type="text" id="f-name" placeholder="Nguyễn Văn A"></div>
+          <div class="form-row"><label>Đơn vị *</label><input type="text" id="f-unit" placeholder="Bưu điện tỉnh / Bưu cục..."></div>
+          <div class="form-row"><label>Nhóm dịch vụ</label>
+            <select id="f-service">
+              <option value="">-- Chọn nhóm --</option>
+              <option>Bưu chính Chuyển phát</option>
+              <option>Tài chính Bưu chính</option>
+              <option>Phân phối Bán lẻ</option>
+              <option>Hành chính Công</option>
+              <option>Khác</option>
+            </select>
+          </div>
+          <div class="form-row"><label>Nội dung góp ý / yêu cầu *</label><textarea id="f-msg" placeholder="Mô tả nội dung bạn cần hoặc góp ý của bạn..."></textarea></div>
+          <button class="btn-submit" onclick="submitForm()">Gửi yêu cầu →</button>
+          <div class="form-success" id="formSuccess">✅ Cảm ơn bạn đã gửi góp ý! Đội ngũ Marketing sẽ phản hồi trong vòng 2–3 ngày làm việc.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page-home -->
+
+<!-- ══════════════════════════════════════════════════
+     TRANG PHỤ (postal / finance / retail / public)
+═══════════════════════════════════════════════════ -->
+<div id="page-postal" class="page"></div>
+<div id="page-finance" class="page"></div>
+<div id="page-retail" class="page"></div>
+<div id="page-public" class="page"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-thumb" id="modalThumb"></div>
+    <div class="modal-body">
+      <div id="modalBadge"></div>
+      <h3 id="modalTitle"></h3>
+      <p id="modalDesc"></p>
+      <div class="modal-content-txt" id="modalContentTxt"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">✕ Đóng</button>
+      <button class="btn-sm btn-copy" id="modalCopyBtn" style="display:none" onclick="copyModalContent()">📋 Copy content</button>
+      <a class="btn-sm btn-download" id="modalDownload" href="#" target="_blank">⬇️ Tải xuống</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="footer-logo">VP</div>
+        <span style="color:#fff;font-weight:700;font-size:14px">Kho Nội Dung Số VietnamPost</span>
+      </div>
+      <p>Phục vụ truyền thông và bán hàng trong hệ thống Tổng công ty Bưu điện Việt Nam. Tất cả nội dung thuộc quyền sở hữu của VietnamPost.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Nhóm dịch vụ</h5>
+      <ul>
+        <li><a href="#" onclick="showPage('postal');return false">📦 Bưu chính Chuyển phát</a></li>
+        <li><a href="#" onclick="showPage('finance');return false">💰 Tài chính Bưu chính</a></li>
+        <li><a href="#" onclick="showPage('retail');return false">🛒 Phân phối Bán lẻ</a></li>
+        <li><a href="#" onclick="showPage('public');return false">🏛️ Hành chính Công</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Hỗ trợ</h5>
+      <ul>
+        <li><a href="#" onclick="document.getElementById('feedbackSection').scrollIntoView({behavior:'smooth'});showPage('home');return false">✉️ Góp ý & Yêu cầu</a></li>
+        <li><a href="#">📋 Quy định sử dụng</a></li>
+        <li><a href="https://vietnampost.vn" target="_blank">🌐 vietnampost.vn</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 Tổng công ty Bưu điện Việt Nam (VietnamPost). Kho Nội Dung Số dành cho nội bộ và lực lượng bán hàng.</div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════ -->
+<script>
+/* ╔══════════════════════════════════════════════════════╗
+   ║  ★★★ CẤU HÌNH – NHÓM MARKETING CHỈ SỬA PHẦN NÀY ★★★ ║
+   ╚══════════════════════════════════════════════════════╝
+
+   Bước 1: Lấy link CSV từ Google Sheet (Tệp → Chia sẻ → Xuất bản lên web → CSV)
+   Bước 2: Dán link vào SHEET_CSV_URL bên dưới
+   Bước 3: Thay HERO_IMG_URL bằng link ảnh Drive của bạn
+*/
+
+const CONFIG = {
+  // ↓↓ DÁN LINK CSV CỦA GOOGLE SHEET VÀO ĐÂY ↓↓
+  SHEET_CSV_URL: 'https://docs.google.com/spreadsheets/d/SHEET_ID/pub?gid=0&single=true&output=csv',
+
+  // ↓↓ DÁN LINK ẢNH HERO TỪ GOOGLE DRIVE VÀO ĐÂY ↓↓
+  // Dạng: https://drive.google.com/uc?export=view&id=FILE_ID
+  HERO_IMG_URL: '',
+
+  // ↓↓ CÀI ĐẶT TAB THEO TỪNG TRANG ↓↓
+  TABS: {
+    postal:  [
+      {id:'domestic',    label:'📮 Trong nước'},
+      {id:'international',label:'✈️ Quốc tế'}
+    ],
+    finance: [
+      {id:'savings',  label:'🏦 Tiết kiệm'},
+      {id:'credit',   label:'💳 Tín dụng'},
+      {id:'insurance',label:'🛡️ Bảo hiểm'},
+      {id:'transfer', label:'💸 Chuyển tiền'},
+      {id:'agency',   label:'📋 Thu hộ Chi hộ'},
+      {id:'other',    label:'➕ Dịch vụ khác'}
+    ],
+    retail:  [
+      {id:'cosmetics',label:'🧴 Hóa mỹ phẩm'},
+      {id:'food',     label:'🍱 Thực phẩm'},
+      {id:'personal', label:'👨‍👩‍👧 Cá nhân & GĐ'},
+      {id:'publish',  label:'📚 Xuất bản phẩm'},
+      {id:'agri',     label:'🌾 Nông sản'},
+      {id:'bazaar',   label:'🏪 Bách hóa'}
+    ],
+    public:  [
+      {id:'receive',  label:'📥 Tiếp nhận hồ sơ'},
+      {id:'deliver',  label:'🚚 Trả kết quả'},
+      {id:'online',   label:'💻 Dịch vụ công online'},
+      {id:'promo',    label:'📢 Truyền thông'}
+    ]
+  },
+
+  // Tên hiển thị cho từng trang
+  PAGE_META: {
+    postal:  {icon:'📦', title:'Bưu chính Chuyển phát',  desc:'Hình ảnh, poster, clip và mẫu content dịch vụ gửi hàng trong nước và quốc tế'},
+    finance: {icon:'💰', title:'Tài chính Bưu chính',    desc:'Nội dung truyền thông tiết kiệm, bảo hiểm, chuyển tiền và các dịch vụ tài chính'},
+    retail:  {icon:'🛒', title:'Phân phối Bán lẻ',       desc:'Nội dung quảng cáo hàng hóa, nông sản, hóa mỹ phẩm tại hệ thống điểm bán'},
+    public:  {icon:'🏛️', title:'Hành chính Công',         desc:'Tài liệu truyền thông dịch vụ tiếp nhận hồ sơ, trả kết quả và dịch vụ công'}
+  }
+};
+
+/* ══════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════ */
+const TYPE_LABEL = {poster:'Poster',infographic:'Infographic',clip:'Clip',content:'Content mẫu',image:'Hình ảnh',leaflet:'Tờ rơi'};
+const TYPE_EMOJI = {poster:'📌',infographic:'📊',clip:'🎬',content:'✍️',image:'🖼️',leaflet:'📄'};
+const BADGE_CLASS = {poster:'badge-poster',infographic:'badge-infographic',clip:'badge-clip',content:'badge-content',image:'badge-image',leaflet:'badge-leaflet'};
+
+let ALL_DATA = [];        // Toàn bộ dữ liệu từ Sheet
+let currentPage = 'home';
+let currentFilters = {};  // {page: type}
+let currentSearch = {};   // {page: keyword}
+let currentTabs = {};     // {page: tabId}
+let _modalItem = null;
+let toastTimer;
+
+/* ── Đọc CSV từ Google Sheet ── */
+async function fetchSheetData() {
+  // Nếu chưa điền link Sheet → dùng dữ liệu mẫu
+  if (CONFIG.SHEET_CSV_URL.includes('SHEET_ID')) {
+    console.warn('⚠️ Chưa điền SHEET_CSV_URL. Đang dùng dữ liệu mẫu.');
+    ALL_DATA = getSampleData();
+    return;
+  }
+  try {
+    const res = await fetch(CONFIG.SHEET_CSV_URL);
+    if (!res.ok) throw new Error('Fetch failed');
+    const csv = await res.text();
+    ALL_DATA = parseCSV(csv);
+    console.log(`✅ Đã tải ${ALL_DATA.length} nội dung từ Google Sheet`);
+  } catch(e) {
+    console.error('❌ Không tải được Sheet, dùng dữ liệu mẫu:', e);
+    ALL_DATA = getSampleData();
+  }
+}
+
+/* ── Parse CSV → Array of objects ── */
+function parseCSV(csv) {
+  const lines = csv.trim().split('\n');
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g,''));
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const vals = splitCSVLine(lines[i]);
+    if (vals.length < 4) continue;
+    const row = {};
+    headers.forEach((h, idx) => {
+      row[h] = (vals[idx] || '').trim().replace(/^"|"$/g,'');
+    });
+    // Bỏ qua nếu active = FALSE hoặc để trống
+    if (row.active && row.active.toUpperCase() === 'FALSE') continue;
+    // Bỏ qua nếu thiếu trường bắt buộc
+    if (!row.id || !row.page || !row.tab || !row.type || !row.name) continue;
+    rows.push(row);
+  }
+  return rows;
+}
+
+function splitCSVLine(line) {
+  const result = [];
+  let cur = '', inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { inQuotes = !inQuotes; }
+    else if (ch === ',' && !inQuotes) { result.push(cur); cur = ''; }
+    else { cur += ch; }
+  }
+  result.push(cur);
+  return result;
+}
+
+/* ── Lọc dữ liệu ── */
+function getItems(page, tab, type, search) {
+  return ALL_DATA.filter(item => {
+    if (item.page !== page) return false;
+    if (tab && item.tab !== tab) return false;
+    if (type && item.type !== type) return false;
+    if (search) {
+      const q = search.toLowerCase();
+      if (!item.name.toLowerCase().includes(q) && !item.desc.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+/* ══════════════════════════════════════════
+   RENDER CARDS
+══════════════════════════════════════════ */
+function renderCard(item) {
+  const tLabel = TYPE_LABEL[item.type] || item.type;
+  const bClass = BADGE_CLASS[item.type] || 'badge-image';
+  const emoji  = item.emoji || TYPE_EMOJI[item.type] || '📁';
+  const hasThumbnail = item.thumbnail && item.thumbnail.trim() !== '';
+  const hasContent   = item.contentText && item.contentText.trim() !== '';
+  const hasDownload  = item.downloadUrl && item.downloadUrl.trim() !== '';
+
+  const thumbHtml = hasThumbnail
+    ? `<div class="thumb"><img src="${item.thumbnail}" alt="${item.name}" loading="lazy" onerror="this.parentNode.innerHTML='<span class=thumb-emoji>${emoji}</span>'"><span class="thumb-emoji" style="display:none"></span></div>`
+    : `<div class="thumb"><span class="thumb-emoji">${emoji}</span></div>`;
+
+  return `
+    <div class="content-card">
+      ${thumbHtml}
+      <div class="card-body">
+        <span class="badge ${bClass}">${tLabel}</span>
+        <div class="card-title">${item.name}</div>
+        <div class="card-desc">${item.desc || ''}</div>
+        <div class="card-meta">📁 ${item.service || ''}</div>
+      </div>
+      <div class="card-actions">
+        <button class="btn-sm btn-preview" onclick='openModal(${JSON.stringify(item)})'>👁️ Xem trước</button>
+        ${hasDownload
+          ? `<a class="btn-sm btn-download" href="${item.downloadUrl}" target="_blank" download>⬇️ Tải xuống</a>`
+          : `<button class="btn-sm btn-download" onclick="showToast('⚠️ Chưa có file tải xuống')">⬇️ Tải xuống</button>`}
+        ${hasContent ? `<button class="btn-sm btn-copy" onclick='copyContent(${JSON.stringify(item.contentText)})'>📋 Copy</button>` : ''}
+      </div>
+    </div>`;
+}
+
+function renderGrid(gridEl, items) {
+  if (!gridEl) return;
+  if (!items.length) {
+    gridEl.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><p>Không tìm thấy nội dung phù hợp. Thử bộ lọc khác!</p></div>`;
+    return;
+  }
+  gridEl.innerHTML = items.map(renderCard).join('');
+}
+
+/* ── Latest (trang chủ) ── */
+function renderLatest() {
+  const grid = document.getElementById('latestGrid');
+  const latest = ALL_DATA.filter(i => i.active !== 'FALSE').slice(0, 6);
+  if (!latest.length) {
+    grid.innerHTML = `<div class="data-loading">📭 Chưa có nội dung. Hãy thêm dữ liệu vào Google Sheet!</div>`;
+    return;
+  }
+  renderGrid(grid, latest);
+}
+
+/* ══════════════════════════════════════════
+   BUILD SUB PAGES
+══════════════════════════════════════════ */
+function buildSubPage(page) {
+  const el = document.getElementById('page-' + page);
+  const meta = CONFIG.PAGE_META[page] || {};
+  const tabs = CONFIG.TABS[page] || [];
+  const firstTab = tabs[0]?.id || '';
+
+  el.innerHTML = `
+    <div class="sub-hero">
+      <div class="sub-hero-inner">
+        <div class="breadcrumb">
+          <a onclick="showPage('home')">Trang chủ</a>
+          <span>›</span>
+          <span>${meta.title || page}</span>
+        </div>
+        <h2>${meta.icon || ''} ${meta.title || page}</h2>
+        <p>${meta.desc || ''}</p>
+      </div>
+    </div>
+
+    <div class="tabs-wrap">
+      <div class="tabs" id="${page}-tabs">
+        ${tabs.map(t => `<button class="tab-btn${t.id===firstTab?' active':''}" onclick="switchTab('${page}','${t.id}',this)">${t.label}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-inner">
+        <div class="chips" id="${page}-chips">
+          ${['','poster','infographic','clip','content','image','leaflet'].map(t =>
+            `<button class="chip${t===''?' active':''}" onclick="filterContent('${page}','${t}',this)">${
+              {''  :'Tất cả','poster':'📌 Poster','infographic':'📊 Infographic',
+               'clip':'🎬 Clip','content':'✍️ Content','image':'🖼️ Hình ảnh','leaflet':'📄 Tờ rơi'}[t]
+            }</button>`
+          ).join('')}
+        </div>
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="${page}-search" placeholder="Tìm kiếm..." oninput="searchContent('${page}')">
+        </div>
+      </div>
+    </div>
+
+    <div class="content-area">
+      ${tabs.map(t => `
+        <div class="tab-panel${t.id===firstTab?' active':''}" id="${page}-panel-${t.id}">
+          <div class="grid-3" id="${page}-grid-${t.id}">
+            <div class="data-loading">⏳ Đang tải...</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+
+  // Render tab đầu tiên ngay
+  if (firstTab) {
+    currentTabs[page] = firstTab;
+    renderTabContent(page, firstTab);
+  }
+}
+
+function renderTabContent(page, tab) {
+  const type   = currentFilters[page] || '';
+  const search = currentSearch[page]  || '';
+  const items  = getItems(page, tab, type, search);
+  const grid   = document.getElementById(`${page}-grid-${tab}`);
+  renderGrid(grid, items);
+}
+
+/* ══════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════ */
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  currentPage = page;
+
+  // Navbar active
+  document.querySelectorAll('.nav-links a, .mob-menu a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === page);
+  });
+
+  // Build subpage nếu chưa có nội dung
+  if (page !== 'home') {
+    const el = document.getElementById('page-' + page);
+    if (!el.querySelector('.sub-hero')) buildSubPage(page);
+    else {
+      // Cập nhật lại tab đang active
+      const tab = currentTabs[page] || (CONFIG.TABS[page]?.[0]?.id || '');
+      renderTabContent(page, tab);
+    }
+  }
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ══════════════════════════════════════════
+   TABS & FILTER
+══════════════════════════════════════════ */
+function switchTab(page, tab, btn) {
+  document.querySelectorAll(`#page-${page} .tab-panel`).forEach(p => p.classList.remove('active'));
+  document.getElementById(`${page}-panel-${tab}`).classList.add('active');
+  document.querySelectorAll(`#${page}-tabs .tab-btn`).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentTabs[page] = tab;
+  renderTabContent(page, tab);
+}
+
+function filterContent(page, type, btn) {
+  currentFilters[page] = type;
+  document.querySelectorAll(`#${page}-chips .chip`).forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  const tab = currentTabs[page] || '';
+  renderTabContent(page, tab);
+}
+
+function searchContent(page) {
+  currentSearch[page] = document.getElementById(`${page}-search`).value;
+  const tab = currentTabs[page] || '';
+  renderTabContent(page, tab);
+}
+
+/* ══════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════ */
+function openModal(item) {
+  _modalItem = item;
+  const hasThumbnail = item.thumbnail && item.thumbnail.trim() !== '';
+  const hasDownload  = item.downloadUrl && item.downloadUrl.trim() !== '';
+  const bClass = BADGE_CLASS[item.type] || 'badge-image';
+  const emoji  = item.emoji || TYPE_EMOJI[item.type] || '📁';
+
+  document.getElementById('modalThumb').innerHTML = hasThumbnail
+    ? `<img src="${item.thumbnail}" alt="${item.name}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+    : `<span class="modal-thumb-emoji">${emoji}</span>`;
+
+  document.getElementById('modalBadge').innerHTML = `<span class="badge ${bClass}">${TYPE_LABEL[item.type]||item.type}</span>`;
+  document.getElementById('modalTitle').textContent = item.name;
+  document.getElementById('modalDesc').textContent = item.desc || '';
+
+  const ctEl  = document.getElementById('modalContentTxt');
+  const cpBtn = document.getElementById('modalCopyBtn');
+  if (item.contentText && item.contentText.trim()) {
+    ctEl.textContent = item.contentText;
+    ctEl.style.display = 'block';
+    cpBtn.style.display = 'inline-flex';
+  } else {
+    ctEl.style.display = 'none';
+    cpBtn.style.display = 'none';
+  }
+
+  const dlBtn = document.getElementById('modalDownload');
+  if (hasDownload) { dlBtn.href = item.downloadUrl; dlBtn.style.opacity = '1'; }
+  else { dlBtn.href = '#'; dlBtn.style.opacity = '.5'; dlBtn.onclick = e => { e.preventDefault(); showToast('⚠️ Chưa có file tải xuống'); }; }
+
+  document.getElementById('modal').classList.add('open');
+}
+function closeModalOutside(e) { if(e.target.id==='modal') document.getElementById('modal').classList.remove('open'); }
+function copyModalContent() {
+  if (_modalItem?.contentText) copyContent(_modalItem.contentText);
+}
+
+/* ══════════════════════════════════════════
+   ACTIONS
+══════════════════════════════════════════ */
+function copyContent(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('✅ Đã copy content vào clipboard!'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('✅ Đã copy content!');
+  }
+}
+
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ══════════════════════════════════════════
+   FORM
+══════════════════════════════════════════ */
+function submitForm() {
+  const name = document.getElementById('f-name').value.trim();
+  const unit = document.getElementById('f-unit').value.trim();
+  const msg  = document.getElementById('f-msg').value.trim();
+  if (!name || !unit || !msg) { showToast('⚠️ Vui lòng điền đầy đủ thông tin bắt buộc!'); return; }
+  document.getElementById('formSuccess').style.display = 'block';
+  ['f-name','f-unit','f-msg'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-service').selectedIndex = 0;
+  showToast('✅ Gửi góp ý thành công!');
+}
+
+/* ══════════════════════════════════════════
+   MOBILE MENU
+══════════════════════════════════════════ */
+function toggleMobile() {
+  document.getElementById('hamburger').classList.toggle('open');
+  document.getElementById('mobMenu').classList.toggle('open');
+}
+function closeMob() {
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('mobMenu').classList.remove('open');
+}
+
+/* ══════════════════════════════════════════
+   FAB (scroll to top)
+══════════════════════════════════════════ */
+window.addEventListener('scroll', () => {
+  document.getElementById('fab').classList.toggle('show', window.scrollY > 300);
+});
+
+/* ══════════════════════════════════════════
+   HERO IMAGE
+══════════════════════════════════════════ */
+function setupHeroImage() {
+  const box = document.getElementById('heroImgBox');
+  if (CONFIG.HERO_IMG_URL && CONFIG.HERO_IMG_URL.trim() !== '') {
+    box.innerHTML = `<img src="${CONFIG.HERO_IMG_URL}" alt="VietnamPost" style="width:100%;height:100%;object-fit:cover">`;
+  } else {
+    box.innerHTML = `<div class="hero-img-placeholder"><div style="font-size:40px">📬</div><div style="font-size:13px;color:rgba(255,255,255,.5)">Thay HERO_IMG_URL trong CONFIG để hiện ảnh</div></div>`;
+  }
+}
+
+/* ══════════════════════════════════════════
+   DỮ LIỆU MẪU (dùng khi chưa có Sheet)
+══════════════════════════════════════════ */
+function getSampleData() {
+  return [
+    {id:'p001',page:'postal',tab:'domestic',type:'poster',name:'Gửi hàng toàn quốc cùng VietnamPost',desc:'Poster quảng bá dịch vụ chuyển phát nội địa, phù hợp đăng Facebook/Zalo.',service:'CP trong nước',emoji:'📌',thumbnail:'',downloadUrl:'',contentText:'',active:'TRUE'},
+    {id:'p002',page:'postal',tab:'domestic',type:'infographic',name:'Quy trình gửi hàng trong nước 5 bước',desc:'Infographic hướng dẫn khách hàng gửi hàng tại bưu cục đơn giản, dễ hiểu.',service:'CP trong nước',emoji:'📊',thumbnail:'',downloadUrl:'',contentText:'',active:'TRUE'},
+    {id:'p003',page:'postal',tab:'domestic',type:'content',name:'Caption giới thiệu chuyển phát nhanh',desc:'Mẫu bài đăng Facebook/Zalo giới thiệu dịch vụ gửi hàng trong nước.',service:'CP trong nước',emoji:'✍️',thumbnail:'',downloadUrl:'',contentText:'🚀 Gửi hàng khắp Việt Nam – Tin tưởng VietnamPost!\n\n✅ Mạng lưới phủ 100% xã phường toàn quốc\n✅ Theo dõi hành trình đơn hàng 24/7\n✅ Giao hàng tận nhà, an toàn – đúng hẹn\n✅ Nhận hàng tại 13.000+ điểm bưu cục\n\n📞 Gọi 1800 54 54 01 (miễn cước)\n\n#VietnamPost #GửiHàngToànQuốc',active:'TRUE'},
+    {id:'p004',page:'postal',tab:'international',type:'clip',name:'Clip giới thiệu chuyển phát quốc tế',desc:'Video 45 giây giới thiệu dịch vụ gửi hàng đi quốc tế, phủ hơn 200 quốc gia.',service:'CP quốc tế',emoji:'🎬',thumbnail:'',downloadUrl:'',contentText:'',active:'TRUE'},
+    {id:'f001',page:'finance',tab:'savings',type:'poster',name:'Tiết kiệm Bưu điện – Lãi suất hấp dẫn',desc:'Poster quảng bá dịch vụ tiết kiệm tại bưu điện, lãi suất cạnh tranh, an toàn.',service:'Tiết kiệm',emoji:'📌',thumbnail:'',downloadUrl:'',contentText:'',active:'TRUE'},
+    {id:'f002',page:'finance',tab:'savings',type:'content',name:'Caption giới thiệu gửi tiết kiệm bưu điện',desc:'Mẫu bài đăng giới thiệu dịch vụ tiết kiệm bưu điện cho khách hàng cá nhân.',service:'Tiết kiệm',emoji:'✍️',thumbnail:'',downloadUrl:'',contentText:'💰 Gửi tiết kiệm tại Bưu điện – An toàn & Lãi cao!\n\n✅ Lãi suất hấp dẫn, cạnh tranh\n✅ An toàn tuyệt đối, bảo đảm bởi Nhà nước\n✅ Thủ tục đơn giản, mở ngay tại bưu cục\n✅ Rút tiền linh hoạt, đáo hạn tự động\n\n📍 Đến bưu cục gần nhất!\n\n#TiếtKiệmBưuĐiện #VietnamPost',active:'TRUE'},
+    {id:'f003',page:'finance',tab:'insurance',type:'leaflet',name:'Tờ rơi Bảo hiểm nhân thọ qua bưu điện',desc:'Tờ rơi giới thiệu gói bảo hiểm nhân thọ, quyền lợi, điều kiện tham gia.',service:'BH nhân thọ',emoji:'📄',thumbnail:'',downloadUrl:'',contentText:'',active:'TRUE'},
+    {id:'r001',page:'retail',tab:'agri',type:'poster',name:'Nông sản Việt đến mọi nhà cùng VietnamPost',desc:'Poster kết nối nông sản địa phương với người tiêu dùng toàn quốc.',service:'Nông sản',emoji:'📌',thumbnail:'',downloadUrl:'',contentText:'',active:'TRUE'},
+    {id:'r002',page:'retail',tab:'agri',type:'content',name:'Caption quảng bá nông sản qua bưu điện',desc:'Mẫu bài đăng chương trình "Nông sản Việt – Đến mọi nhà".',service:'Nông sản',emoji:'✍️',thumbnail:'',downloadUrl:'',contentText:'🌾 Nông sản Việt – Ngon từ ruộng đến bàn ăn!\n\n🚚 Đặt online – Giao tận nhà toàn quốc\n💚 Mua nông sản = Ủng hộ nông dân Việt Nam!\n\n#NôngSảnViệt #VietnamPost',active:'TRUE'},
+    {id:'h001',page:'public',tab:'receive',type:'infographic',name:'Quy trình nộp hồ sơ tại bưu cục',desc:'Infographic 5 bước đơn giản để nộp hồ sơ hành chính qua bưu điện.',service:'Tiếp nhận hồ sơ',emoji:'📊',thumbnail:'',downloadUrl:'',contentText:'',active:'TRUE'},
+    {id:'h002',page:'public',tab:'deliver',type:'content',name:'Caption dịch vụ trả kết quả tại nhà',desc:'Mẫu bài đăng truyền thông dịch vụ trả kết quả hành chính công.',service:'Trả kết quả',emoji:'✍️',thumbnail:'',downloadUrl:'',contentText:'🏠 Không cần xếp hàng – Nhận kết quả hành chính tại nhà!\n\n📬 VietnamPost phối hợp chính quyền:\n✅ Đăng ký trực tuyến hoặc tại bưu cục\n✅ Nhân viên giao kết quả đến tận nhà\n\n#HànhChínhCông #VietnamPost',active:'TRUE'},
+  ];
+}
+
+/* ══════════════════════════════════════════
+   KHỞI ĐỘNG
+══════════════════════════════════════════ */
+async function init() {
+  // Ẩn loading sau 2 giây hoặc khi data xong
+  const hideLoading = () => {
+    const ls = document.getElementById('loading-screen');
+    ls.classList.add('hidden');
+    setTimeout(() => ls.style.display = 'none', 500);
+  };
+
+  await fetchSheetData();
+  setupHeroImage();
+  renderLatest();
+  hideLoading();
+}
+
+init();
+</script>
+</body>
+</html>
